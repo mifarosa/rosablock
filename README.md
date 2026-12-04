@@ -42,6 +42,7 @@ Gameplay needs no network; only ads do.
 ```bash
 npm install
 npm run typecheck      # strict TypeScript check
+npm test               # game engine, saved games and ad pacing (vitest)
 npx expo start         # dev server
 ```
 
@@ -62,7 +63,8 @@ src/
   app/AppContext.tsx     settings, theme and translations for the whole app
   components/            Board, Controls, GestureArea, ScoreBoard, Dialog, ThemeBackground ...
   constants/             tetrominoes (SRS shapes and kicks), modes, themes, vector backdrops
-  hooks/useTetris.ts     the game engine (pure functions) and its React hook
+  game/engine.ts         the game engine: pure functions, no React (tested in tests/)
+  hooks/useTetris.ts     the React hook that runs the engine (clock, gravity, app state)
   i18n/strings.ts        English and Turkish texts
   screens/               Home, Game, Settings
   settings/              settings model, defaults and storage
@@ -70,7 +72,7 @@ src/
 scripts/makeSounds.mjs   synthesizes the sounds and the music
 ```
 
-The engine in `src/hooks/useTetris.ts` is plain functions on an immutable `GameState` (collision, rotation with kicks, line clearing, scoring, hold, revive), driven by a thin hook that owns the timers.
+The engine in `src/game/engine.ts` is plain functions on an immutable `GameState` (collision, rotation with kicks, line clearing, scoring, hold, revive), driven by a thin hook that owns the timers.
 
 ## Release
 

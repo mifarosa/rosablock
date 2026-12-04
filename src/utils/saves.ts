@@ -16,7 +16,7 @@ import {
   type Cell,
   type GameState,
   type Grid,
-} from '../hooks/useTetris';
+} from '../game/engine';
 
 // One saved game per mode, so every mode can be resumed independently.
 const saveKey = (mode: GameMode) => `rosablock:save:${mode}:v1`;

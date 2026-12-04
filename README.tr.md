@@ -42,6 +42,7 @@ Oyun ağ istemez, yalnızca reklamlar ister.
 ```bash
 npm install
 npm run typecheck      # katı TypeScript kontrolü
+npm test               # oyun motoru, kayıtlı oyunlar ve reklam sıklığı (vitest)
 npx expo start         # geliştirme sunucusu
 ```
 
@@ -62,7 +63,8 @@ src/
   app/AppContext.tsx     tüm uygulama için ayarlar, tema ve çeviriler
   components/            Board, Controls, GestureArea, ScoreBoard, Dialog, ThemeBackground ...
   constants/             tetromino'lar (SRS şekilleri ve itmeler), modlar, temalar, vektörel arka planlar
-  hooks/useTetris.ts     oyun motoru (saf fonksiyonlar) ve React hook'u
+  game/engine.ts         oyun motoru: saf fonksiyonlar, React yok (tests/ altında test edilir)
+  hooks/useTetris.ts     motoru çalıştıran React hook'u (saat, yerçekimi, uygulama durumu)
   i18n/strings.ts        İngilizce ve Türkçe metinler
   screens/               Ana menü, Oyun, Ayarlar
   settings/              ayar modeli, varsayılanlar ve saklama
@@ -70,7 +72,7 @@ src/
 scripts/makeSounds.mjs   sesleri ve müziği sentezler
 ```
 
-`src/hooks/useTetris.ts` içindeki motor, değişmez bir `GameState` üzerinde çalışan düz fonksiyonlardır (çarpışma, itmeli döndürme, satır temizleme, puanlama, tutma, reklamla devam); zamanlayıcıları ince bir hook yönetir.
+`src/game/engine.ts` içindeki motor, değişmez bir `GameState` üzerinde çalışan düz fonksiyonlardır (çarpışma, itmeli döndürme, satır temizleme, puanlama, tutma, reklamla devam); zamanlayıcıları ince bir hook yönetir.
 
 ## Yayın
 
