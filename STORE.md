@@ -169,17 +169,54 @@ to mifarosa.com by its own workflow) from `public/rosablock/`:
 repository and merge. The addresses are in `src/constants/links.ts` (`PRIVACY_URL`, `SUPPORT_URL`).
 Open both URLs in a browser before you submit.
 
-## 7. Screenshots
+## 7. Screenshots and app preview
 
-The app is iPhone-only (`supportsTablet: false`), so only iPhone screenshots are needed. Apple needs
-one set of the largest size and scales it for the others:
+The app is iPhone-only (`supportsTablet: false`), so only iPhone media is needed.
 
-- **6.9"** 1320 x 2868 (iPhone 16 Pro Max / 17 Pro Max) or **6.5"** 1284 x 2778 / 1242 x 2688.
-- Take them from the TestFlight build on a real iPhone (side button + volume up), real screens only.
-  Do not add text that promises features the app does not have.
-- Suggested 5 shots: (1) a game in progress with the gestures layout; (2) the buttons layout;
-  (3) Party with a bomb; (4) a line-clear pop-up; (5) the home screen or Settings with another theme.
-  Up to 10 are allowed. Do them in English and, if you want, again with the phone set to Turkish.
+### Screenshots
+
+Taken from the TestFlight build on a real iPhone, status bar cropped, a caption added on top.
+Accepted sizes (portrait):
+
+| Slot | Size |
+| --- | --- |
+| 6.9" | 1320 x 2868 or 1290 x 2796 |
+| 6.5" | 1284 x 2778 |
+| 6.1" / 6.3" | 1206 x 2622 or 1179 x 2556 |
+
+Order and captions:
+
+| # | English | Turkish |
+| --- | --- | --- |
+| 1 | Six modes, one calm game (home screen) | Altı mod, tek sakin oyun |
+| 2 | A calm falling-block puzzle (Rose, Calm) | Sakin bir blok bulmaca |
+| 3 | - | Kombo yap, bonus kazan (DOUBLE pop-up) |
+| 4 | Party: bombs clear a 3x3 area | Şenlik: bomba 3x3 alanı temizler |
+| 5 | Dig through the junk rows | Kazı: çöp satırları kazarak in |
+| 6 | Play one-handed: gestures or buttons | Tek elle oyna: hareket ya da tuş |
+| 7 | Rose, Lavender or Mint (Lavender, Calm) | Gül, Lavanta ya da Nane |
+| 8 | Beat your best scores (Best list) | Rekorlarını geliştir |
+| 9 | Colorblind colors and more (Settings) | Renk körlüğü modu ve fazlası |
+| 10 | Learn it in a minute (How to play) | Bir dakikada öğren |
+
+Do not add text that promises features the app does not have.
+
+### App preview (video, optional)
+
+15 to 30 seconds, portrait **886 x 1920**, real app screens only (no home screen, hands or device
+frame). Record with the iPhone screen recorder, Do Not Disturb on. Record the **first game after
+launching the app** and do not end a game, so no ad appears. Set the phone language to English for
+the English video and Turkish for the Turkish one.
+
+1. 0-3 s: the home screen with the mode list; tap Calm.
+2. 3-12 s: Rose theme; swipe, tap to rotate, flick down. Clear two rows so they flash and DOUBLE pops up.
+3. 12-18 s: Party; a bomb goes off.
+4. 18-23 s: Settings; switch the theme to Lavender, then Mint, and back to the game.
+5. 23-28 s: switch to the buttons layout and make a few moves.
+6. Last 2 s: a piece falling on a clean board.
+
+Sound is optional; if used, keep the game's own music on. The recording is then trimmed and scaled to
+886 x 1920; the frame shown in the store (poster frame) should be a clear gameplay moment.
 
 ## 8. Build and submit
 
