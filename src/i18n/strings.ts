@@ -31,6 +31,15 @@ const tr = {
   'home.resumeText': 'Kaldığın yerden devam edebilirsin ({score} puan, {lines} satır).',
   'home.settings': 'Ayarlar',
 
+  'nav.play': 'Oyna',
+  'keys.space': 'Boşluk',
+  'keys.move': 'Yana götür',
+  'keys.rotate': 'Döndür',
+  'keys.down': 'Aşağı indir',
+  'keys.drop': 'Çat diye indir',
+  'keys.hold': 'Parçayı tut',
+  'keys.pause': 'Duraklat',
+
   'common.continue': 'Devam Et',
   'common.startOver': 'Yeni Başla',
   'common.cancel': 'İptal',
@@ -196,6 +205,15 @@ const en: Record<StringKey, string> = {
   'home.resume': '▶ Continue: {score} pts · {lines} lines',
   'home.resumeText': 'You can pick up where you left off ({score} pts, {lines} lines).',
   'home.settings': 'Settings',
+
+  'nav.play': 'Play',
+  'keys.space': 'Space',
+  'keys.move': 'Move',
+  'keys.rotate': 'Rotate',
+  'keys.down': 'Move down',
+  'keys.drop': 'Drop at once',
+  'keys.hold': 'Hold the piece',
+  'keys.pause': 'Pause',
 
   'common.continue': 'Continue',
   'common.startOver': 'Start over',

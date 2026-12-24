@@ -9,9 +9,11 @@ import {
   type GameMode,
 } from '../constants/modes';
 import { getMatrix, type TetrominoType } from '../constants/tetrominos';
+import type { StringKey } from '../i18n/strings';
 import { formatTime } from '../utils/format';
 
-interface ScoreBoardProps {
+/** What the panels around the board show about the game. */
+export interface GameStatus {
   mode: GameMode;
   score: number;
   lines: number;
@@ -24,6 +26,9 @@ interface ScoreBoardProps {
   junkRows: number | null;
   /** Hold was already used for this piece. */
   holdUsed: boolean;
+}
+
+interface ScoreBoardProps extends GameStatus {
   onHold: () => void;
   /** 'box': two columns, beside the buttons. 'wide': three columns in two rows, under the board. */
   layout: 'box' | 'wide';
@@ -34,23 +39,33 @@ const TILE_GAP = 6;
 const GAP_PERCENT = 1.5;
 
 /** Piece previews: the shape's bounding box is trimmed so it is always centered. */
-function Pieces({
+export function Pieces({
   types,
   cell,
   dimmed = false,
+  vertical = false,
 }: {
   types: (TetrominoType | null)[];
   cell: number;
   dimmed?: boolean;
+  /** Under each other instead of side by side. */
+  vertical?: boolean;
 }) {
   const { theme } = useApp();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   return (
-    <View style={[styles.pieces, { height: cell * 2 }, dimmed && styles.dim]}>
+    <View
+      style={[
+        vertical ? styles.piecesVertical : [styles.pieces, { height: cell * 2 }],
+        dimmed && styles.dim,
+      ]}
+    >
       {types.map((type, index) => {
         if (type === null) return <View key={index} />;
         const matrix = getMatrix(type, 0).filter((row) => row.some((v) => v === 1));
-        const usedCols = matrix[0]!.map((_, c) => c).filter((c) => matrix.some((row) => row[c] === 1));
+        const usedCols = matrix[0]!
+          .map((_, c) => c)
+          .filter((c) => matrix.some((row) => row[c] === 1));
         const minCol = Math.min(...usedCols);
         const maxCol = Math.max(...usedCols);
         // The first piece is the one that comes next; the later ones are a little fainter.
@@ -80,6 +95,31 @@ function Pieces({
   );
 }
 
+/** The labels and values that depend on the mode. */
+export function gameStats(
+  { mode, lines, elapsedMs, junkRows }: GameStatus,
+  t: (key: StringKey) => string,
+) {
+  const stats = {
+    timeLabel: t('stat.time'),
+    timeValue: formatTime(elapsedMs),
+    linesLabel: t('stat.lines'),
+    linesValue: String(lines),
+    hasLevel: mode !== 'zen' && mode !== 'dig',
+  };
+  if (mode === 'ultra') {
+    stats.timeLabel = t('stat.left');
+    stats.timeValue = formatTime(ULTRA_DURATION_MS - elapsedMs);
+  }
+  if (mode === 'sprint') stats.linesValue = `${lines}/${SPRINT_TARGET_LINES}`;
+  if (mode === 'marathon') stats.linesValue = `${lines}/${MARATHON_TARGET_LINES}`;
+  if (mode === 'dig' && junkRows !== null) {
+    stats.linesValue = String(junkRows);
+    stats.linesLabel = t('stat.junk');
+  }
+  return stats;
+}
+
 interface Tile {
   key: string;
   label: string;
@@ -107,21 +147,10 @@ function ScoreBoard({
   const { theme, t } = useApp();
   const styles = useMemo(() => makeStyles(theme), [theme]);
 
-  let timeLabel = t('stat.time');
-  let timeValue = formatTime(elapsedMs);
-  if (mode === 'ultra') {
-    timeLabel = t('stat.left');
-    timeValue = formatTime(ULTRA_DURATION_MS - elapsedMs);
-  }
-
-  let linesValue = String(lines);
-  let linesLabel = t('stat.lines');
-  if (mode === 'sprint') linesValue = `${lines}/${SPRINT_TARGET_LINES}`;
-  if (mode === 'marathon') linesValue = `${lines}/${MARATHON_TARGET_LINES}`;
-  if (mode === 'dig' && junkRows !== null) {
-    linesValue = String(junkRows);
-    linesLabel = t('stat.junk');
-  }
+  const { timeLabel, timeValue, linesLabel, linesValue, hasLevel } = gameStats(
+    { mode, score, lines, level, elapsedMs, upcoming, held, junkRows, holdUsed },
+    t,
+  );
 
   const wide = layout === 'wide';
   const columns = wide ? 3 : 2;
@@ -130,18 +159,36 @@ function ScoreBoard({
   const tiles: Tile[] = wide
     ? [
         { key: 'next', label: t('stat.next'), span: 1, pieces: upcoming },
-        { key: 'hold', label: t('stat.hold'), span: 1, pieces: [held], dim: holdUsed, onPress: onHold },
+        {
+          key: 'hold',
+          label: t('stat.hold'),
+          span: 1,
+          pieces: [held],
+          dim: holdUsed,
+          onPress: onHold,
+        },
         { key: 'time', label: timeLabel, span: 1, value: timeValue },
         { key: 'score', label: t('stat.score'), span: 1, value: String(score) },
-        { key: 'lines', label: linesLabel, span: mode === 'zen' || mode === 'dig' ? 2 : 1, value: linesValue },
-        ...(mode === 'zen' || mode === 'dig' ? [] : [{ key: 'level', label: t('stat.level'), span: 1, value: String(level) }]),
+        { key: 'lines', label: linesLabel, span: hasLevel ? 1 : 2, value: linesValue },
+        ...(hasLevel
+          ? [{ key: 'level', label: t('stat.level'), span: 1, value: String(level) }]
+          : []),
       ]
     : [
         { key: 'next', label: t('stat.next'), span: 2, pieces: upcoming },
-        { key: 'hold', label: t('stat.hold'), span: 1, pieces: [held], dim: holdUsed, onPress: onHold },
+        {
+          key: 'hold',
+          label: t('stat.hold'),
+          span: 1,
+          pieces: [held],
+          dim: holdUsed,
+          onPress: onHold,
+        },
         { key: 'score', label: t('stat.score'), span: 1, value: String(score) },
         { key: 'lines', label: linesLabel, span: 1, value: linesValue },
-        ...(mode === 'zen' || mode === 'dig' ? [] : [{ key: 'level', label: t('stat.level'), span: 1, value: String(level) }]),
+        ...(hasLevel
+          ? [{ key: 'level', label: t('stat.level'), span: 1, value: String(level) }]
+          : []),
         { key: 'time', label: timeLabel, span: 1, value: timeValue },
       ];
 
@@ -169,7 +216,12 @@ function ScoreBoard({
       {rows.flat().map((tile) => {
         const content = (
           <>
-            <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            <Text
+              style={styles.label}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               {tile.label}
             </Text>
             {tile.pieces ? (
@@ -193,7 +245,11 @@ function ScoreBoard({
             {content}
           </Pressable>
         ) : (
-          <View key={tile.key} style={tileStyle} accessibilityLabel={tile.key === 'next' ? t('game.nextLabel') : undefined}>
+          <View
+            key={tile.key}
+            style={tileStyle}
+            accessibilityLabel={tile.key === 'next' ? t('game.nextLabel') : undefined}
+          >
             {content}
           </View>
         );
@@ -230,6 +286,7 @@ const makeStyles = (c: ThemeColors) =>
       fontVariant: ['tabular-nums'],
     },
     pieces: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    piecesVertical: { gap: 14 },
     previewRow: { flexDirection: 'row' },
     dim: { opacity: 0.35 },
   });

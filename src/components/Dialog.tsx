@@ -112,6 +112,7 @@ const makeStyles = (c: ThemeColors) =>
     justifyContent: 'center',
   },
   dialog: {
+    cursor: 'auto',
     width: 280,
     backgroundColor: c.boardBg,
     borderColor: c.border,

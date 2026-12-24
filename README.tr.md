@@ -76,7 +76,7 @@ scripts/makeSounds.mjs   sesleri ve müziği sentezler
 
 ## Web sürümü
 
-Aynı kod tarayıcıda da çalışır: https://mifarosa.com/rosablock/. Telefona ya da bilgisayara uygulama gibi kurulabilir (PWA) ve çevrimdışı oynanır. **Reklam yoktur**: Metro, `src/ads/` içindeki AdMob dosyaları yerine `*.web.ts` dosyalarını alır; oyun başına bir kez devam etmek ücretsizdir. Bilgisayarda klavye kontrolü vardır (`src/hooks/useGameKeys.web.ts`).
+Aynı kod tarayıcıda da çalışır: https://mifarosa.com/rosablock/. Telefona ya da bilgisayara uygulama gibi kurulabilir (PWA) ve çevrimdışı oynanır. **Reklam yoktur**: Metro, `src/ads/` içindeki AdMob dosyaları yerine `*.web.ts` dosyalarını alır; oyun başına bir kez devam etmek ücretsizdir. Bilgisayarda klavye kontrolü (`src/hooks/useGameKeys.web.ts`) ve yeterince büyük pencerede üst menülü, tahtanın yanında panelli ayrı bir düzen vardır (`src/hooks/useWideLayout.web.ts`).
 
 ```bash
 npm run web                                      # geliştirme sunucusu

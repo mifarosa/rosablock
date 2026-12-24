@@ -61,8 +61,28 @@
         margin: 0 auto;
         overflow: hidden;
       }
-      /* On a wide window the backdrop fades out at the sides of the column. */
-      @media (min-width: 520px) {
+      /* Keep in step with src/hooks/useWideLayout.web.ts: from here on the whole window is used. */
+      @media (min-width: 900px) and (min-height: 540px) {
+        #root {
+          max-width: none;
+        }
+      }
+      @media (hover: hover) {
+        [role='button'],
+        [role='link'] {
+          transition: filter 0.12s;
+        }
+        [role='button']:hover,
+        [role='link']:hover {
+          filter: brightness(1.2);
+        }
+      }
+      :focus-visible {
+        outline: 2px solid #c9a0ac;
+        outline-offset: 2px;
+      }
+      /* In between, the backdrop fades out at the sides of the column. */
+      @media (min-width: 520px) and (max-width: 899px), (min-width: 520px) and (max-height: 539px) {
         #root {
           mask-image: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
         }

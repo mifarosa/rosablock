@@ -8,7 +8,10 @@ import { AppProvider, useApp } from './src/app/AppContext';
 import ErrorBoundary from './src/app/ErrorBoundary';
 import { Dialog, DialogButton, DialogText } from './src/components/Dialog';
 import { DIG_DIFFICULTIES, DIG_ROWS, type DigDifficulty, type GameMode } from './src/constants/modes';
+import NavBar, { type NavPage } from './src/components/NavBar';
+import { useBrowserBack } from './src/hooks/useBrowserBack';
 import type { GameState } from './src/hooks/useTetris';
+import { useWideLayout } from './src/hooks/useWideLayout';
 import type { StringKey } from './src/i18n/strings';
 import GameScreen from './src/screens/GameScreen';
 import HomeScreen from './src/screens/HomeScreen';
@@ -62,6 +65,31 @@ function Root() {
     setSavedGames(await loadSavedGames());
     setScreen({ name: 'home' });
   }, []);
+
+  const closeHowTo = () => {
+    if (!settings.seenHowTo) update({ seenHowTo: true });
+    setScreen({ name: 'home' });
+  };
+
+  // The computer layout has a navigation bar on every page but the game.
+  const wide = useWideLayout();
+  const navigate = (page: NavPage) => {
+    if (screen.name === 'howto' && !settings.seenHowTo) update({ seenHowTo: true });
+    if (page === 'howto') setScreen({ name: 'howto', first: false });
+    else if (page === 'settings') setScreen({ name: 'settings' });
+    else setScreen({ name: 'home' });
+  };
+  const nav =
+    wide && screen.name !== 'game' ? <NavBar page={screen.name} onNavigate={navigate} /> : null;
+
+  // The browser's back button: the game handles it itself (it saves first).
+  const gameBack = useRef<(() => boolean) | null>(null);
+  useBrowserBack(screen.name !== 'home', () => {
+    if (screen.name === 'game' && gameBack.current) return gameBack.current();
+    if (screen.name === 'howto') closeHowTo();
+    else setScreen({ name: 'home' });
+    return false;
+  });
 
   // A new game (not a continued one) may be preceded by an interstitial ad. `starting` keeps a
   // second tap from starting the game twice while the ad is up.
@@ -119,16 +147,17 @@ function Root() {
           onSelectMode={handleSelectMode}
           onOpenSettings={() => setScreen({ name: 'settings' })}
           onOpenHowTo={() => setScreen({ name: 'howto', first: false })}
+          nav={nav}
         />
       )}
-      {screen.name === 'settings' && <SettingsScreen onBack={() => setScreen({ name: 'home' })} />}
+      {screen.name === 'settings' && (
+        <SettingsScreen onBack={() => setScreen({ name: 'home' })} nav={nav} />
+      )}
       {screen.name === 'howto' && (
         <HowToPlayScreen
           first={screen.first}
-          onClose={() => {
-            if (!settings.seenHowTo) update({ seenHowTo: true });
-            setScreen({ name: 'home' });
-          }}
+          onClose={closeHowTo}
+          nav={nav}
         />
       )}
       {screen.name === 'game' && (
@@ -138,6 +167,7 @@ function Root() {
           initialState={screen.initial}
           difficulty={screen.difficulty}
           onExit={handleExit}
+          backRef={gameBack}
           onScoresChanged={setHighScores}
         />
       )}

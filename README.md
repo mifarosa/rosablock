@@ -76,7 +76,7 @@ The engine in `src/game/engine.ts` is plain functions on an immutable `GameState
 
 ## Web version
 
-The same code also runs in the browser at https://mifarosa.com/rosablock/ as an installable app (PWA) that works offline. It has **no ads**: Metro picks the `*.web.ts` files in `src/ads/` instead of the AdMob ones, and the one continue per game is free. Computers get keyboard controls (`src/hooks/useGameKeys.web.ts`).
+The same code also runs in the browser at https://mifarosa.com/rosablock/ as an installable app (PWA) that works offline. It has **no ads**: Metro picks the `*.web.ts` files in `src/ads/` instead of the AdMob ones, and the one continue per game is free. Computers get keyboard controls (`src/hooks/useGameKeys.web.ts`) and, in a big enough window, a layout of their own with a navigation bar and panels beside the board (`src/hooks/useWideLayout.web.ts`).
 
 ```bash
 npm run web                                      # dev server

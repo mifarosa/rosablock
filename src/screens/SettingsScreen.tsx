@@ -12,12 +12,14 @@ import { LANGUAGES, type StringKey } from '../i18n/strings';
 
 interface SettingsScreenProps {
   onBack: () => void;
+  /** The navigation bar of the computer layout; null on phones. */
+  nav: React.ReactNode;
 }
 
 const LANGUAGE_NAMES = { tr: 'Türkçe', en: 'English' } as const;
 const SWATCH_PIECES = ['I', 'T', 'S', 'Z'] as const;
 
-export default function SettingsScreen({ onBack }: SettingsScreenProps) {
+export default function SettingsScreen({ onBack, nav }: SettingsScreenProps) {
   const { theme, t, settings, update } = useApp();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
@@ -39,6 +41,138 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
     { value: false, label: t('settings.off') },
   ];
 
+  const look = (
+    <>
+      <Text style={styles.section}>{t('settings.language')}</Text>
+      <Segment
+        options={LANGUAGES.map((id) => ({ value: id, label: LANGUAGE_NAMES[id] }))}
+        value={settings.language}
+        onChange={(language) => update({ language })}
+      />
+
+      <Text style={styles.section}>{t('settings.theme')}</Text>
+      <View style={styles.themes}>
+        {THEME_IDS.map((id) => {
+          const colors = THEMES[id];
+          const active = id === settings.theme;
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => update({ theme: id })}
+              style={[
+                styles.themeCard,
+                { backgroundColor: colors.background },
+                active && styles.themeCardActive,
+              ]}
+            >
+              <View style={styles.swatchRow}>
+                {SWATCH_PIECES.map((piece) => (
+                  <View
+                    key={piece}
+                    style={[styles.swatch, { backgroundColor: colors.pieces[piece] }]}
+                  />
+                ))}
+              </View>
+              <Text style={[styles.themeName, { color: colors.textPrimary }]}>
+                {t(`theme.${id}` as StringKey)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.section}>{t('settings.colorblind')}</Text>
+      <Segment
+        options={onOff}
+        value={settings.colorblind}
+        onChange={(colorblind) => update({ colorblind })}
+      />
+      <Text style={styles.hint}>{t('settings.colorblindHint')}</Text>
+    </>
+  );
+  const play = (
+    <>
+      <Text style={styles.section}>{t('settings.controls')}</Text>
+      <Segment
+        options={[
+          { value: 'gestures' as const, label: t('settings.controls.gestures') },
+          { value: 'buttons' as const, label: t('settings.controls.buttons') },
+        ]}
+        value={settings.controlMode}
+        onChange={(controlMode) => update({ controlMode })}
+      />
+      <Text style={styles.hint}>
+        {settings.controlMode === 'gestures'
+          ? t('settings.controls.gesturesHint')
+          : t('settings.controls.buttonsHint')}
+      </Text>
+
+      {HAPTICS_AVAILABLE && (
+        <>
+          <Text style={styles.section}>{t('settings.haptics')}</Text>
+          <Segment
+            options={onOff}
+            value={settings.haptics}
+            onChange={(haptics) => update({ haptics })}
+          />
+        </>
+      )}
+
+      <Text style={styles.section}>{t('settings.sound')}</Text>
+      <Segment options={onOff} value={settings.sound} onChange={(sound) => update({ sound })} />
+
+      <Text style={styles.section}>{t('settings.music')}</Text>
+      <Segment options={onOff} value={settings.music} onChange={(music) => update({ music })} />
+
+      <Text style={styles.section}>{t('settings.privacy')}</Text>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => void Linking.openURL(PRIVACY_URL).catch(() => {})}
+        style={styles.linkButton}
+      >
+        <Text style={styles.linkText}>{t('settings.privacyButton')}</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => void Linking.openURL(SUPPORT_URL).catch(() => {})}
+        style={[styles.linkButton, styles.linkSpacing]}
+      >
+        <Text style={styles.linkText}>{t('settings.supportButton')}</Text>
+      </Pressable>
+
+      {showAdPrivacy && (
+        <>
+          <Text style={styles.section}>{t('settings.adPrivacy')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void showPrivacyOptions()}
+            style={styles.linkButton}
+          >
+            <Text style={styles.linkText}>{t('settings.adPrivacyButton')}</Text>
+          </Pressable>
+        </>
+      )}
+    </>
+  );
+
+  if (nav) {
+    return (
+      <View style={styles.root}>
+        <ThemeBackground />
+        {nav}
+        <ScrollView contentContainerStyle={styles.widePage}>
+          <Text style={styles.wideTitle}>{t('settings.title')}</Text>
+          <View style={styles.wideColumns}>
+            <View style={styles.wideColumn}>{look}</View>
+            <View style={styles.wideColumn}>{play}</View>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ThemeBackground />
@@ -57,114 +191,8 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
-        <Text style={styles.section}>{t('settings.language')}</Text>
-        <Segment
-          options={LANGUAGES.map((id) => ({ value: id, label: LANGUAGE_NAMES[id] }))}
-          value={settings.language}
-          onChange={(language) => update({ language })}
-        />
-
-        <Text style={styles.section}>{t('settings.theme')}</Text>
-        <View style={styles.themes}>
-          {THEME_IDS.map((id) => {
-            const colors = THEMES[id];
-            const active = id === settings.theme;
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => update({ theme: id })}
-                style={[
-                  styles.themeCard,
-                  { backgroundColor: colors.background },
-                  active && styles.themeCardActive,
-                ]}
-              >
-                <View style={styles.swatchRow}>
-                  {SWATCH_PIECES.map((piece) => (
-                    <View
-                      key={piece}
-                      style={[styles.swatch, { backgroundColor: colors.pieces[piece] }]}
-                    />
-                  ))}
-                </View>
-                <Text style={[styles.themeName, { color: colors.textPrimary }]}>
-                  {t(`theme.${id}` as StringKey)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <Text style={styles.section}>{t('settings.colorblind')}</Text>
-        <Segment
-          options={onOff}
-          value={settings.colorblind}
-          onChange={(colorblind) => update({ colorblind })}
-        />
-        <Text style={styles.hint}>{t('settings.colorblindHint')}</Text>
-
-        <Text style={styles.section}>{t('settings.controls')}</Text>
-        <Segment
-          options={[
-            { value: 'gestures' as const, label: t('settings.controls.gestures') },
-            { value: 'buttons' as const, label: t('settings.controls.buttons') },
-          ]}
-          value={settings.controlMode}
-          onChange={(controlMode) => update({ controlMode })}
-        />
-        <Text style={styles.hint}>
-          {settings.controlMode === 'gestures'
-            ? t('settings.controls.gesturesHint')
-            : t('settings.controls.buttonsHint')}
-        </Text>
-
-        {HAPTICS_AVAILABLE && (
-          <>
-            <Text style={styles.section}>{t('settings.haptics')}</Text>
-            <Segment
-              options={onOff}
-              value={settings.haptics}
-              onChange={(haptics) => update({ haptics })}
-            />
-          </>
-        )}
-
-        <Text style={styles.section}>{t('settings.sound')}</Text>
-        <Segment options={onOff} value={settings.sound} onChange={(sound) => update({ sound })} />
-
-        <Text style={styles.section}>{t('settings.music')}</Text>
-        <Segment options={onOff} value={settings.music} onChange={(music) => update({ music })} />
-
-        <Text style={styles.section}>{t('settings.privacy')}</Text>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => void Linking.openURL(PRIVACY_URL).catch(() => {})}
-          style={styles.linkButton}
-        >
-          <Text style={styles.linkText}>{t('settings.privacyButton')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => void Linking.openURL(SUPPORT_URL).catch(() => {})}
-          style={[styles.linkButton, styles.linkSpacing]}
-        >
-          <Text style={styles.linkText}>{t('settings.supportButton')}</Text>
-        </Pressable>
-
-        {showAdPrivacy && (
-          <>
-            <Text style={styles.section}>{t('settings.adPrivacy')}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void showPrivacyOptions()}
-              style={styles.linkButton}
-            >
-              <Text style={styles.linkText}>{t('settings.adPrivacyButton')}</Text>
-            </Pressable>
-          </>
-        )}
+        {look}
+        {play}
       </ScrollView>
     </View>
   );
@@ -178,6 +206,17 @@ const makeStyles = (c: ThemeColors) =>
     back: { color: c.textSecondary, fontSize: 15, fontWeight: '600' },
     title: { color: c.textPrimary, fontSize: 18, fontWeight: '700', letterSpacing: 2 },
     content: { paddingHorizontal: 20, paddingTop: 4 },
+    // The computer layout: two columns under the navigation bar.
+    widePage: { alignItems: 'center', paddingHorizontal: 32, paddingTop: 32, paddingBottom: 40 },
+    wideTitle: {
+      width: '100%',
+      maxWidth: 960,
+      color: c.textPrimary,
+      fontSize: 30,
+      fontWeight: '800',
+    },
+    wideColumns: { flexDirection: 'row', gap: 40, width: '100%', maxWidth: 960 },
+    wideColumn: { flex: 1 },
     section: {
       color: c.textSecondary,
       fontSize: 12,

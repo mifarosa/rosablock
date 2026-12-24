@@ -19,13 +19,15 @@ import Controls from '../components/Controls';
 import { Dialog, DialogButton, DialogSwitch, DialogText } from '../components/Dialog';
 import GestureArea from '../components/GestureArea';
 import SwapIcon from '../components/SwapIcon';
+import { NextPanel, SIDE_PANEL_WIDTH, StatsPanel } from '../components/SidePanels';
 import ScoreBoard from '../components/ScoreBoard';
 import ThemeBackground from '../components/ThemeBackground';
 import type { ThemeColors } from '../constants/colors';
 import { PARTY_SLOW_MS, type DigDifficulty, type GameMode } from '../constants/modes';
 import type { StringKey } from '../i18n/strings';
 import { BOARD_COLS, BOARD_ROWS } from '../constants/tetrominos';
-import { useGameKeys } from '../hooks/useGameKeys';
+import { HAS_KEYBOARD, useGameKeys } from '../hooks/useGameKeys';
+import { useWideLayout } from '../hooks/useWideLayout';
 import { canRevive, upcoming, useTetris, type ClearInfo, type GameState } from '../hooks/useTetris';
 import { formatTime } from '../utils/format';
 import { clearGame, isPristine, saveGame } from '../utils/saves';
@@ -48,6 +50,8 @@ interface GameScreenProps {
   /** Dig: the difficulty of a fresh game. */
   difficulty?: DigDifficulty;
   onExit: () => void;
+  /** Filled with what the browser's back button does; it returns true to stay in the game. */
+  backRef: React.RefObject<(() => boolean) | null>;
   onScoresChanged: (scores: HighScores) => void;
 }
 
@@ -57,12 +61,14 @@ const SECTION_GAP = 8;
 const PANEL_HEIGHT = 168; // buttons mode: status box + button cluster, side by side
 const BAR_HEIGHT = 88; // gestures mode: status grid (two rows) under the board
 const BOARD_BORDER = 2;
+const WIDE_GAP = 28; // computer layout: between the board and the panels beside it
 
 export default function GameScreen({
   mode,
   initialState,
   difficulty,
   onExit,
+  backRef,
   onScoresChanged,
 }: GameScreenProps) {
   const { theme, t, settings, update } = useApp();
@@ -76,20 +82,22 @@ export default function GameScreen({
 
   const insets = useSafeAreaInsets();
   const gestures = controlMode === 'gestures';
+  // On a computer everything but the board sits beside it.
+  const wide = useWideLayout();
 
   // The board sits at the top; it is as big as the width or the remaining height allows.
   const bottomPad = Math.max(insets.bottom, 12);
-  const belowBoard = gestures
-    ? SECTION_GAP + BAR_HEIGHT
-    : SECTION_GAP + PANEL_HEIGHT;
+  let belowBoard = SECTION_GAP + (gestures ? BAR_HEIGHT : PANEL_HEIGHT);
+  if (wide) belowBoard = SECTION_GAP;
   const reservedHeight =
     insets.top + HEADER_HEIGHT + SECTION_GAP + BOARD_BORDER * 2 + belowBoard + bottomPad;
   const availableWidth = width - SCREEN_PADDING * 2 - BOARD_BORDER * 2;
   const availableHeight = height - reservedHeight;
   const cellSize = Math.max(
     12,
-    Math.floor(Math.min(availableWidth / BOARD_COLS, availableHeight / BOARD_ROWS, 44)),
+    Math.floor(Math.min(availableWidth / BOARD_COLS, availableHeight / BOARD_ROWS, wide ? 52 : 44)),
   );
+  const boardWidth = cellSize * BOARD_COLS + BOARD_BORDER * 2;
   const boardHeight = cellSize * BOARD_ROWS + BOARD_BORDER * 2;
 
   const ended = state.status === 'over' || state.status === 'finished';
@@ -172,6 +180,21 @@ export default function GameScreen({
     await persist();
     onExit();
   };
+
+  const [showHowTo, setShowHowTo] = useState(false);
+  useEffect(() => {
+    backRef.current = () => {
+      if (showHowTo) {
+        setShowHowTo(false);
+        return true;
+      }
+      void exitToMenu();
+      return false;
+    };
+    return () => {
+      backRef.current = null;
+    };
+  });
 
   // Haptics: rows cleared (scaled by how many) and the end of the game.
   const clearingRows = state.clearingRows;
@@ -344,7 +367,6 @@ export default function GameScreen({
   };
 
   // Rewarded ad: one continue per game. The top half of the board is cleared, then 3-2-1.
-  const [showHowTo, setShowHowTo] = useState(false);
   const [adBusy, setAdBusy] = useState(false);
   const [adMessage, setAdMessage] = useState<string | null>(null);
   const offerRevive = state.status === 'over' && canRevive(state);
@@ -396,26 +418,24 @@ export default function GameScreen({
     />
   );
 
+  const gameStatus = {
+    mode,
+    score: state.score,
+    lines: state.lines,
+    level: state.level,
+    elapsedMs: state.elapsedMs,
+    upcoming: upcoming(state),
+    held: state.held,
+    junkRows: mode === 'dig' ? state.grid.filter((row) => row.includes('G')).length : null,
+    holdUsed: state.holdUsed,
+  };
   const status = (layout: 'wide' | 'box', boxHeight: number) => (
-    <ScoreBoard
-      mode={mode}
-      score={state.score}
-      lines={state.lines}
-      level={state.level}
-      elapsedMs={state.elapsedMs}
-      upcoming={upcoming(state)}
-      held={state.held}
-      junkRows={mode === 'dig' ? state.grid.filter((row) => row.includes('G')).length : null}
-      holdUsed={state.holdUsed}
-      onHold={holdPiece}
-      layout={layout}
-      height={boxHeight}
-    />
+    <ScoreBoard {...gameStatus} onHold={holdPiece} layout={layout} height={boxHeight} />
   );
 
   const buttonsOnRight = controlSide === 'right';
   const controls = (
-    <View style={styles.panelHalf}>
+    <View style={wide ? undefined : styles.panelHalf}>
       <Controls
         onLeft={moveLeft}
         onRight={moveRight}
@@ -427,10 +447,25 @@ export default function GameScreen({
   );
   const statusBox = <View style={styles.panelHalf}>{status('box', PANEL_HEIGHT)}</View>;
 
+  const touch = {
+    cellSize,
+    onLeft: moveLeft,
+    onRight: moveRight,
+    onHoldDrop: heldDrop,
+    onTap: rotate,
+    onFlick: hardDrop,
+    onHoldStart: holdHaptic,
+  };
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ThemeBackground />
-      <View style={styles.header}>
+      <View
+        style={[
+          styles.header,
+          wide && [styles.headerWide, { width: boardWidth + (SIDE_PANEL_WIDTH + WIDE_GAP) * 2 }],
+        ]}
+      >
         <View style={[styles.headerSide, styles.headerLeft]}>
           <Pressable
             accessibilityRole="button"
@@ -468,16 +503,26 @@ export default function GameScreen({
         </View>
       </View>
 
-      {gestures ? (
+      {wide ? (
+        <View style={styles.wideRow}>
+          <StatsPanel status={gameStatus} onHold={holdPiece}>
+            {!gestures && !buttonsOnRight && controls}
+          </StatsPanel>
+          {gestures ? (
+            <View style={{ width: boardWidth, height: boardHeight }}>
+              <GestureArea {...touch}>{board}</GestureArea>
+            </View>
+          ) : (
+            board
+          )}
+          <NextPanel status={gameStatus} showKeys={HAS_KEYBOARD && gestures}>
+            {!gestures && buttonsOnRight && controls}
+          </NextPanel>
+        </View>
+      ) : gestures ? (
         // Buttonless: everything below the header is the touch surface.
         <GestureArea
-          cellSize={cellSize}
-          onLeft={moveLeft}
-          onRight={moveRight}
-          onHoldDrop={heldDrop}
-          onTap={rotate}
-          onFlick={hardDrop}
-          onHoldStart={holdHaptic}
+          {...touch}
           style={styles.playfield}
         >
           {board}
@@ -609,6 +654,15 @@ const makeStyles = (c: ThemeColors) =>
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SCREEN_PADDING,
+  },
+  headerWide: { alignSelf: 'center', paddingHorizontal: 0 },
+  wideRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: WIDE_GAP,
+    paddingTop: SECTION_GAP,
   },
   headerSide: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   headerLeft: { justifyContent: 'flex-start' },

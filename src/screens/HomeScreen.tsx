@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAS_ADS } from '../ads/hasAds';
 import { useApp } from '../app/AppContext';
 import GearIcon from '../components/GearIcon';
 import ThemeBackground from '../components/ThemeBackground';
 import type { ThemeColors } from '../constants/colors';
+import { PRIVACY_URL, SUPPORT_URL } from '../constants/links';
 import { DIG_DIFFICULTIES, MODES, type GameMode, type ModeKind } from '../constants/modes';
 import type { StringKey } from '../i18n/strings';
 import type { SavedGames } from '../utils/saves';
@@ -18,6 +19,8 @@ interface HomeScreenProps {
   onSelectMode: (mode: GameMode) => void;
   onOpenSettings: () => void;
   onOpenHowTo: () => void;
+  /** The navigation bar of the computer layout; null on phones. */
+  nav: React.ReactNode;
 }
 
 /** The best result of a mode as text; Dig has one best time per difficulty (see the table). */
@@ -33,6 +36,7 @@ export default function HomeScreen({
   onSelectMode,
   onOpenSettings,
   onOpenHowTo,
+  nav,
 }: HomeScreenProps) {
   const { theme, t } = useApp();
   const styles = useMemo(() => makeStyles(theme), [theme]);
@@ -51,16 +55,12 @@ export default function HomeScreen({
       : [{ key: id, label: modeKey(id, 'title'), value: scoreLabel(id, highScores) }],
   );
 
-  return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <ThemeBackground />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>ROSABLOCK</Text>
-        <Text style={styles.tagline}>{t(HAS_ADS ? 'home.tagline' : 'home.taglineFree')}</Text>
-
-        {(['classic', 'fun'] as ModeKind[]).map((kind) => (
-          <View key={kind}>
-            <Text style={styles.section}>{t(kind === 'classic' ? 'home.classic' : 'home.fun')}</Text>
+  const modes = (
+    <>
+      {(['classic', 'fun'] as ModeKind[]).map((kind) => (
+        <View key={kind}>
+          <Text style={styles.section}>{t(kind === 'classic' ? 'home.classic' : 'home.fun')}</Text>
+          <View style={nav ? styles.cardGrid : undefined}>
             {MODES.filter((m) => m.kind === kind).map(({ id }) => {
               const saved = savedGames[id];
               return (
@@ -69,7 +69,11 @@ export default function HomeScreen({
                   accessibilityRole="button"
                   accessibilityLabel={modeKey(id, 'title')}
                   onPress={() => onSelectMode(id)}
-                  style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+                  style={({ pressed }) => [
+                    styles.card,
+                    nav ? styles.cardInGrid : null,
+                    pressed && styles.cardPressed,
+                  ]}
                 >
                   <View style={styles.cardHeader}>
                     <Text style={styles.cardTitle}>{modeKey(id, 'title')}</Text>
@@ -85,20 +89,68 @@ export default function HomeScreen({
               );
             })}
           </View>
-        ))}
-
-        <Text style={styles.section}>{t('home.best')}</Text>
-        <View style={styles.scoreTable}>
-          {bestRows.map((row, i) => (
-            <View
-              key={row.key}
-              style={[styles.scoreRow, i < bestRows.length - 1 && styles.scoreRowBorder]}
-            >
-              <Text style={styles.scoreMode}>{row.label}</Text>
-              <Text style={styles.scoreValue}>{row.value}</Text>
-            </View>
-          ))}
         </View>
+      ))}
+    </>
+  );
+  const best = (
+    <>
+      <Text style={styles.section}>{t('home.best')}</Text>
+      <View style={styles.scoreTable}>
+        {bestRows.map((row, i) => (
+          <View
+            key={row.key}
+            style={[styles.scoreRow, i < bestRows.length - 1 && styles.scoreRowBorder]}
+          >
+            <Text style={styles.scoreMode}>{row.label}</Text>
+            <Text style={styles.scoreValue}>{row.value}</Text>
+          </View>
+        ))}
+      </View>
+    </>
+  );
+
+  if (nav) {
+    return (
+      <View style={styles.root}>
+        <ThemeBackground />
+        {nav}
+        <ScrollView contentContainerStyle={styles.widePage}>
+          <View style={styles.wideColumns}>
+            <View style={styles.wideMain}>{modes}</View>
+            <View style={styles.wideAside}>{best}</View>
+          </View>
+          <View style={styles.wideFooter}>
+            <Text style={styles.wideFooterText}>{t('home.taglineFree')}</Text>
+            <View style={styles.wideFooterLinks}>
+              {[
+                { url: PRIVACY_URL, label: t('settings.privacyButton') },
+                { url: SUPPORT_URL, label: t('settings.supportButton') },
+              ].map(({ url, label }) => (
+                <Pressable
+                  key={url}
+                  accessibilityRole="link"
+                  onPress={() => void Linking.openURL(url).catch(() => {})}
+                >
+                  <Text style={styles.wideFooterText}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <ThemeBackground />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title}>ROSABLOCK</Text>
+        <Text style={styles.tagline}>{t(HAS_ADS ? 'home.tagline' : 'home.taglineFree')}</Text>
+
+        {modes}
+        {best}
 
         <View style={styles.footerRow}>
           <Pressable
@@ -183,6 +235,22 @@ const makeStyles = (c: ThemeColors) =>
       padding: 16,
       marginBottom: 10,
     },
+    // The computer layout: modes in a grid, the best results beside them.
+    widePage: { alignItems: 'center', paddingHorizontal: 32, paddingBottom: 32, flexGrow: 1 },
+    wideColumns: { flexDirection: 'row', gap: 32, width: '100%', maxWidth: 1120, flexGrow: 1 },
+    wideMain: { flex: 1 },
+    wideAside: { width: 300 },
+    cardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+    cardInGrid: { flexBasis: '40%', flexGrow: 1, marginBottom: 0, padding: 20, minHeight: 124 },
+    wideFooter: {
+      width: '100%',
+      maxWidth: 1120,
+      marginTop: 40,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    wideFooterLinks: { flexDirection: 'row', gap: 20 },
+    wideFooterText: { color: c.textSecondary, fontSize: 13 },
     cardPressed: { borderColor: c.textSecondary, backgroundColor: c.border },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
     cardTitle: { color: c.textPrimary, fontSize: 20, fontWeight: '700' },
