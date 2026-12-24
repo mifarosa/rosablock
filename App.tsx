@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { maybeShowInterstitial } from './src/ads/interstitial';
 import { startAds } from './src/ads/rewarded';
@@ -48,6 +48,14 @@ function Root() {
       alive = false;
     };
   }, []);
+
+  // On the web the page around the app (and the browser's own bar) follows the theme.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.body.style.backgroundColor = theme.background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.background);
+    document.documentElement.lang = settings.language;
+  }, [theme.background, settings.language]);
 
   const handleExit = useCallback(async () => {
     // The game screen has saved before leaving; the menu shows what is there now.

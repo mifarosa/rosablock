@@ -162,11 +162,11 @@ to mifarosa.com by its own workflow) from `public/rosablock/`:
 
 - https://mifarosa.com/rosablock/privacy.html
 - https://mifarosa.com/rosablock/support.html
-- https://mifarosa.com/rosablock/ (small landing page)
+- https://mifarosa.com/rosablock/ (the web version of the game, without ads)
 
-`docs/` in this repository is the source of those files. After changing them, copy
-`docs/privacy.html`, `docs/support.html` and `docs/index.html` into `public/rosablock/` of the site
-repository and merge. The addresses are in `src/constants/links.ts` (`PRIVACY_URL`, `SUPPORT_URL`).
+`docs/` in this repository is the source of the two pages. After changing them or the game, run
+`npm run build:web -- <site checkout>/public` and merge the result in the site repository (see
+RELEASE.md). The addresses are in `src/constants/links.ts` (`PRIVACY_URL`, `SUPPORT_URL`).
 Open both URLs in a browser before you submit.
 
 ## 7. Screenshots

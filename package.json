@@ -8,9 +8,12 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "web": "expo start --web",
+    "build:web": "node scripts/buildWeb.mjs"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.17",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "^58.0.24",
     "expo-asset": "~58.0.21",
@@ -21,10 +24,12 @@
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "react": "^19.3.0",
+    "react-dom": "^19.3.0",
     "react-native": "^0.88.1",
     "react-native-google-mobile-ads": "^17.4.0",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-svg": "^15.16.0"
+    "react-native-svg": "^15.16.0",
+    "react-native-web": "^0.21.4"
   },
   "devDependencies": {
     "@types/react": "~19.2",

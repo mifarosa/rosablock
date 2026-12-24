@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useApp } from '../app/AppContext';
 import type { ThemeColors } from '../constants/colors';
 
@@ -17,18 +17,18 @@ export function Dialog({
   onDismiss?: () => void;
 }) {
   const styles = useStyles();
+  // The card swallows taps, so touching it does not count as touching the backdrop.
+  const card = (
+    <Pressable style={styles.dialog} onPress={() => {}} accessible={false}>
+      <Text style={styles.title}>{title}</Text>
+      {children}
+    </Pressable>
+  );
+  // Not a disabled Pressable: on the web that would mark everything inside it as disabled too.
+  if (!onDismiss) return <View style={styles.overlay}>{card}</View>;
   return (
-    <Pressable
-      style={styles.overlay}
-      onPress={onDismiss}
-      disabled={!onDismiss}
-      accessible={false}
-    >
-      {/* The card swallows taps, so touching it does not count as touching the backdrop. */}
-      <Pressable style={styles.dialog} onPress={() => {}} accessible={false}>
-        <Text style={styles.title}>{title}</Text>
-        {children}
-      </Pressable>
+    <Pressable style={styles.overlay} onPress={onDismiss} accessible={false}>
+      {card}
     </Pressable>
   );
 }
@@ -37,6 +37,10 @@ export function DialogText({ children }: { children: React.ReactNode }) {
   const styles = useStyles();
   return <Text style={styles.text}>{children}</Text>;
 }
+
+/** On the web a switch that is on takes its thumb color from a prop of its own. */
+const webSwitchProps = (activeThumbColor: string) =>
+  Platform.OS === 'web' ? { activeThumbColor } : {};
 
 /** A labelled on/off switch for quick settings inside a dialog. */
 export function DialogSwitch({
@@ -58,6 +62,7 @@ export function DialogSwitch({
         onValueChange={onChange}
         trackColor={{ false: theme.border, true: theme.textSecondary }}
         thumbColor={theme.textPrimary}
+        {...webSwitchProps(theme.textPrimary)}
         ios_backgroundColor={theme.border}
       />
     </View>

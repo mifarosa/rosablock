@@ -7,6 +7,7 @@ import Segment from '../components/Segment';
 import ThemeBackground from '../components/ThemeBackground';
 import { THEMES, THEME_IDS, type ThemeColors } from '../constants/colors';
 import { PRIVACY_URL, SUPPORT_URL } from '../constants/links';
+import { HAPTICS_AVAILABLE } from '../utils/haptics';
 import { LANGUAGES, type StringKey } from '../i18n/strings';
 
 interface SettingsScreenProps {
@@ -119,8 +120,16 @@ export default function SettingsScreen({ onBack }: SettingsScreenProps) {
             : t('settings.controls.buttonsHint')}
         </Text>
 
-        <Text style={styles.section}>{t('settings.haptics')}</Text>
-        <Segment options={onOff} value={settings.haptics} onChange={(haptics) => update({ haptics })} />
+        {HAPTICS_AVAILABLE && (
+          <>
+            <Text style={styles.section}>{t('settings.haptics')}</Text>
+            <Segment
+              options={onOff}
+              value={settings.haptics}
+              onChange={(haptics) => update({ haptics })}
+            />
+          </>
+        )}
 
         <Text style={styles.section}>{t('settings.sound')}</Text>
         <Segment options={onOff} value={settings.sound} onChange={(sound) => update({ sound })} />

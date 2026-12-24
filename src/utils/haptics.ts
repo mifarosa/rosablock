@@ -1,4 +1,12 @@
 import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
+
+/** Computers and iPhone browsers cannot vibrate, so the web version hides the switch there. */
+export const HAPTICS_AVAILABLE: boolean =
+  Platform.OS !== 'web' ||
+  (typeof navigator !== 'undefined' &&
+    'vibrate' in navigator &&
+    window.matchMedia('(pointer: coarse)').matches);
 
 let enabled = true;
 
@@ -7,7 +15,7 @@ export function setHapticsEnabled(value: boolean): void {
 }
 
 function run(fn: () => Promise<void>): void {
-  if (!enabled) return;
+  if (!enabled || !HAPTICS_AVAILABLE) return;
   try {
     fn().catch(() => {});
   } catch {

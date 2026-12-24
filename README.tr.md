@@ -74,6 +74,18 @@ scripts/makeSounds.mjs   sesleri ve müziği sentezler
 
 `src/game/engine.ts` içindeki motor, değişmez bir `GameState` üzerinde çalışan düz fonksiyonlardır (çarpışma, itmeli döndürme, satır temizleme, puanlama, tutma, reklamla devam); zamanlayıcıları ince bir hook yönetir.
 
+## Web sürümü
+
+Aynı kod tarayıcıda da çalışır: https://mifarosa.com/rosablock/. Telefona ya da bilgisayara uygulama gibi kurulabilir (PWA) ve çevrimdışı oynanır. **Reklam yoktur**: Metro, `src/ads/` içindeki AdMob dosyaları yerine `*.web.ts` dosyalarını alır; oyun başına bir kez devam etmek ücretsizdir. Bilgisayarda klavye kontrolü vardır (`src/hooks/useGameKeys.web.ts`).
+
+```bash
+npm run web                                      # geliştirme sunucusu
+npm run build:web                                # üretim çıktısı dist/web içine
+npm run build:web -- ../mifarosa.github.io/public  # derle ve site deposuna kopyala
+```
+
+Sayfa, manifest ve ikonlar `public/` içinde, service worker `web/sw.js` dosyasındadır. Web paketine reklam kodu girerse derleme hata verir.
+
 ## Yayın
 
 Build'ler GitHub üzerinde (`.github/workflows/ios-build.yml`) EAS ile alınır. Kurulum, TestFlight ve reklam kontrol listesi için [RELEASE.md](RELEASE.md) dosyasına bakın.

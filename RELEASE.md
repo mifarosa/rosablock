@@ -55,10 +55,14 @@ Bump `expo.version` for each release; the build number is automatic.
   `app-ads.txt` on the developer website, link the app to its App Store page in AdMob, and fill in
   App Store Connect -> App Privacy. **See STORE.md for the whole submission kit.**
 
-## Privacy policy
+## Web version, privacy policy and support page
 
-The page text is `docs/privacy.html` (English and Turkish) and `docs/support.html`. They are served
-by the personal site: copy `docs/privacy.html`, `docs/support.html` and `docs/index.html` into
-`public/rosablock/` of the `mifarosa/mifarosa.github.io` repository and merge (its own workflow
-deploys to mifarosa.com). The addresses are in `src/constants/links.ts`; use the same URLs in App
-Store Connect. The app links to both from Settings. See STORE.md for the whole submission kit.
+https://mifarosa.com/rosablock/ is the web version of the game; `privacy.html` and `support.html`
+(from `docs/`) sit next to it. All of it is served by the personal site. To publish a new version:
+
+1. `npm run build:web -- <mifarosa.github.io checkout>/public` (replaces `public/rosablock/`)
+2. Commit that folder in the site repository and merge; its own workflow deploys it.
+
+Players get the new version the next time they open the page with a connection. The page addresses
+are in `src/constants/links.ts`; use the same URLs in App Store Connect. See STORE.md for the whole
+submission kit.

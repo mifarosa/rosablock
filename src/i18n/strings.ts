@@ -24,6 +24,7 @@ const tr = {
   'mode.dig.description': 'Alttaki çöp satırların hepsini en kısa sürede temizle.',
 
   'home.tagline': 'sakin · çevrimdışı',
+  'home.taglineFree': 'sakin · çevrimdışı · reklamsız',
   'home.pickMode': 'MOD SEÇ',
   'home.best': 'EN İYİLER',
   'home.resume': '▶ Devam: {score} puan · {lines} satır',
@@ -51,6 +52,7 @@ const tr = {
   'game.restart': 'Yeniden Başla',
   'game.mainMenu': 'Ana Menü',
   'game.watchAd': 'Reklam izle, devam et',
+  'game.continueOnce': 'Bir kez devam et',
   'game.adLoading': 'Reklam hazırlanıyor…',
   'game.adUnavailable': 'Şu an reklam yok, biraz sonra tekrar dene.',
 
@@ -108,7 +110,12 @@ const tr = {
   'howto.lock.title': 'Son an',
   'howto.lock.text':
     'Parça bir yere değince hemen kilitlenmez: yarım saniye içinde yana kaydırıp döndürebilirsin.',
+  'howto.keys.title': 'Klavye',
+  'howto.keys.text':
+    '← →  yana götürür\n↑ ya da X  döndürür, Z  ters yöne döndürür\n↓  aşağı indirir (basılı tutunca hızlanır)\nBoşluk  çat diye indirir\nC ya da Shift  parçayı tutar\nP ya da Esc  duraklatır',
   'howto.ad.title': 'Devam',
+  'howto.ad.textFree':
+    'Oyun bitince oyuna bir kez devam edebilirsin: tahtanın üst yarısı silinir.',
   'howto.ad.text':
     'Oyun bitince bir reklam izleyerek oyuna bir kez devam edebilirsin: tahtanın üst yarısı silinir.',
 
@@ -183,6 +190,7 @@ const en: Record<StringKey, string> = {
   'mode.dig.description': 'Clear every junk row at the bottom as fast as you can.',
 
   'home.tagline': 'calm · offline',
+  'home.taglineFree': 'calm · offline · no ads',
   'home.pickMode': 'PICK A MODE',
   'home.best': 'BEST',
   'home.resume': '▶ Continue: {score} pts · {lines} lines',
@@ -210,6 +218,7 @@ const en: Record<StringKey, string> = {
   'game.restart': 'Restart',
   'game.mainMenu': 'Main menu',
   'game.watchAd': 'Watch an ad to continue',
+  'game.continueOnce': 'Continue once',
   'game.adLoading': 'Loading the ad…',
   'game.adUnavailable': 'No ad right now, try again in a moment.',
 
@@ -267,7 +276,12 @@ const en: Record<StringKey, string> = {
   'howto.lock.title': 'Last moment',
   'howto.lock.text':
     'A piece does not lock the moment it lands: you have half a second to slide and rotate it.',
+  'howto.keys.title': 'Keyboard',
+  'howto.keys.text':
+    '← →  move the piece\n↑ or X  rotates, Z  rotates the other way\n↓  drops the piece (hold it to speed up)\nSpace  drops it at once\nC or Shift  holds the piece\nP or Esc  pauses',
   'howto.ad.title': 'Continue',
+  'howto.ad.textFree':
+    'When the game ends you can continue once: the top half of the board is cleared.',
   'howto.ad.text':
     'When the game ends you can watch an ad to continue once: the top half of the board is cleared.',
 

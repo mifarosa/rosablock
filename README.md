@@ -74,6 +74,18 @@ scripts/makeSounds.mjs   synthesizes the sounds and the music
 
 The engine in `src/game/engine.ts` is plain functions on an immutable `GameState` (collision, rotation with kicks, line clearing, scoring, hold, revive), driven by a thin hook that owns the timers.
 
+## Web version
+
+The same code also runs in the browser at https://mifarosa.com/rosablock/ as an installable app (PWA) that works offline. It has **no ads**: Metro picks the `*.web.ts` files in `src/ads/` instead of the AdMob ones, and the one continue per game is free. Computers get keyboard controls (`src/hooks/useGameKeys.web.ts`).
+
+```bash
+npm run web                                      # dev server
+npm run build:web                                # production build in dist/web
+npm run build:web -- ../mifarosa.github.io/public  # build and copy into the site repository
+```
+
+`public/` holds the page, the manifest and the icons, `web/sw.js` the service worker. The build fails if ad code ends up in the web bundle.
+
 ## Release
 
 Builds run on GitHub (`.github/workflows/ios-build.yml`) with EAS. See [RELEASE.md](RELEASE.md) for setup, TestFlight and the ads checklist.

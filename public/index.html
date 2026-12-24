@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: the app keeps clear of the notch and the home bar itself. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Rosablock · Calm falling-block puzzle</title>
+    <meta
+      name="description"
+      content="A calm falling-block puzzle with soft colors. Six modes, plays offline, free and without ads. Play in your browser."
+    />
+    <meta name="theme-color" content="#1A1416" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://mifarosa.com/rosablock/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rosablock" />
+    <meta property="og:title" content="Rosablock · Calm falling-block puzzle" />
+    <meta
+      property="og:description"
+      content="Six modes, three soft themes, no ads. Play in your browser, also offline."
+    />
+    <meta property="og:url" content="https://mifarosa.com/rosablock/" />
+    <meta property="og:image" content="https://mifarosa.com/rosablock/screenshots/wide.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Rosablock" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background: #1a1416;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        /* A game, not a document: no pull to refresh, text selection, zoom or long-press menu. */
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      /* A phone-sized column in the middle of a wide window. */
+      #root {
+        position: relative;
+        display: flex;
+        height: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        overflow: hidden;
+      }
+      /* On a wide window the backdrop fades out at the sides of the column. */
+      @media (min-width: 520px) {
+        #root {
+          mask-image: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent);
+        }
+      }
+      /* The board does not fit a phone held sideways. */
+      #turn {
+        display: none;
+        position: fixed;
+        inset: 0;
+        place-content: center;
+        background: #1a1416;
+        color: #f7e8ec;
+        font: 600 18px/1.8 system-ui, sans-serif;
+        text-align: center;
+      }
+      @media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) {
+        #turn {
+          display: grid;
+        }
+      }
+      noscript {
+        display: block;
+        padding: 40px 20px;
+        color: #f7e8ec;
+        font: 16px/1.6 system-ui, sans-serif;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Rosablock needs JavaScript. · Rosablock için JavaScript gerekir.</noscript>
+    <div id="root"></div>
+    <div id="turn">Telefonunu dik tut<br />Hold your phone upright</div>
+    <script>
+      // Added by scripts/buildWeb.mjs; `expo start --web` has no sw.js and just skips this.
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+      }
+      addEventListener('contextmenu', (event) => event.preventDefault());
+    </script>
+  </body>
+</html>

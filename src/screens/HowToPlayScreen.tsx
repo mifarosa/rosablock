@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HAS_ADS } from '../ads/hasAds';
 import { useApp } from '../app/AppContext';
 import ThemeBackground from '../components/ThemeBackground';
 import type { ThemeColors } from '../constants/colors';
+import { HAS_KEYBOARD } from '../hooks/useGameKeys';
 import type { StringKey } from '../i18n/strings';
 
 interface HowToPlayScreenProps {
@@ -52,12 +54,13 @@ export default function HowToPlayScreen({ onClose, first = false }: HowToPlayScr
           <Text style={styles.note}>{t('howto.controls.change')}</Text>
         </View>
 
+        {HAS_KEYBOARD && section('howto.keys.title', 'howto.keys.text')}
         {section('howto.hold.title', 'howto.hold.text')}
         {section('howto.score.title', 'howto.score.text')}
         {section('howto.lock.title', 'howto.lock.text')}
         {section('howto.party.title', 'howto.party.text')}
         {section('howto.dig.title', 'howto.dig.text')}
-        {section('howto.ad.title', 'howto.ad.text')}
+        {section('howto.ad.title', HAS_ADS ? 'howto.ad.text' : 'howto.ad.textFree')}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>

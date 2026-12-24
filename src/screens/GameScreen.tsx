@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HAS_ADS } from '../ads/hasAds';
 import { maybeShowInterstitial } from '../ads/interstitial';
 import { watchRewardedAd } from '../ads/rewarded';
 import { useApp } from '../app/AppContext';
@@ -24,6 +25,7 @@ import type { ThemeColors } from '../constants/colors';
 import { PARTY_SLOW_MS, type DigDifficulty, type GameMode } from '../constants/modes';
 import type { StringKey } from '../i18n/strings';
 import { BOARD_COLS, BOARD_ROWS } from '../constants/tetrominos';
+import { useGameKeys } from '../hooks/useGameKeys';
 import { canRevive, upcoming, useTetris, type ClearInfo, type GameState } from '../hooks/useTetris';
 import { formatTime } from '../utils/format';
 import { clearGame, isPristine, saveGame } from '../utils/saves';
@@ -286,6 +288,10 @@ export default function GameScreen({
     game.rotateCW();
     playSound('rotate');
   };
+  const rotateBack = () => {
+    game.rotateCCW();
+    playSound('rotate');
+  };
   const holdPiece = () => {
     game.hold();
     playSound('hold');
@@ -356,6 +362,24 @@ export default function GameScreen({
       setAdMessage(t('game.adUnavailable'));
     }
   };
+
+  // Keyboard (web only).
+  useGameKeys(
+    {
+      left: moveLeft,
+      right: moveRight,
+      down: heldDrop,
+      rotate,
+      rotateBack,
+      hardDrop,
+      hold: holdPiece,
+      togglePause: game.togglePause,
+    },
+    {
+      playing: state.status === 'playing',
+      canPause: !ended && countdown === null && !showHowTo,
+    },
+  );
 
   const board = (
     <Board
@@ -538,7 +562,7 @@ export default function GameScreen({
           )}
           {offerRevive && (
             <DialogButton
-              label={adBusy ? t('game.adLoading') : t('game.watchAd')}
+              label={!HAS_ADS ? t('game.continueOnce') : adBusy ? t('game.adLoading') : t('game.watchAd')}
               onPress={() => void watchAd()}
             />
           )}

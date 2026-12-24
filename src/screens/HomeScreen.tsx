@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HAS_ADS } from '../ads/hasAds';
 import { useApp } from '../app/AppContext';
 import GearIcon from '../components/GearIcon';
 import ThemeBackground from '../components/ThemeBackground';
@@ -55,7 +56,7 @@ export default function HomeScreen({
       <ThemeBackground />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>ROSABLOCK</Text>
-        <Text style={styles.tagline}>{t('home.tagline')}</Text>
+        <Text style={styles.tagline}>{t(HAS_ADS ? 'home.tagline' : 'home.taglineFree')}</Text>
 
         {(['classic', 'fun'] as ModeKind[]).map((kind) => (
           <View key={kind}>
